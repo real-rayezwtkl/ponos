@@ -1,0 +1,36 @@
+# --- Python / Django ---
+__pycache__/
+*.pyc
+*.sqlite3
+backend/staticfiles/
+backend/media/
+.venv/
+venv/
+*.egg-info/
+.env
+
+# --- Node / React ---
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+npm-debug.log*
+
+# --- Capacitor (Android) ---
+frontend/android/app/build/
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/**/build/
+frontend/android/captures/
+frontend/android/*.iml
+frontend/ios/
+
+# --- Tauri (desktop) ---
+frontend/src-tauri/target/
+frontend/src-tauri/gen/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+# Render Blueprint: one click creates the Postgres DB + Django web service.
+# Render dashboard > New > Blueprint > pick this repo.
+databases:
+  - name: ponos-db
+    plan: free
+    databaseName: ponos
+    user: ponos
+
+services:
+  - type: web
+    name: ponos-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    healthCheckPath: /api/accounts/csrf/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ponos-db
+          property: connectionString
+      # Fill these in the Render dashboard after the first deploy:
+      - key: ALLOWED_HOSTS
+        sync: false   # ponos-api.onrender.com,your-app.vercel.app
+      - key: FRONTEND_URL
+        sync: false   # https://your-app.vercel.app
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_OAUTH_CLIENT_ID
+        sync: false
+      - key: GITHUB_OAUTH_CLIENT_SECRET
+        sync: false
