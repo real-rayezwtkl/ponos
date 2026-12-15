@@ -13,7 +13,9 @@ collection, use, and disclosure of personal data when you use the Service.
 
 - **Account information**: name, email address, and profile picture, provided
   by your chosen OAuth provider (Google or GitHub) when you sign in. We do
-  not receive or store your password for these providers.
+  not receive or store your password for these providers. If you instead
+  create an account with email and password, we store your email, username
+  and a salted, hashed password (never the password itself).
 - **Content you create**: tasks, notes, group memberships, Pomodoro session
   history, and calendar events you add to the Service.
 - **Theme preferences**: your light/dark/accent-color settings, so they

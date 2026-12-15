@@ -1,51 +1,124 @@
 @import "tailwindcss";
 
 /*
-  Ponos design tokens.
-  Raw values live as plain CSS variables on :root / [data-theme="dark"] so
-  ThemeProvider can flip them at runtime (including the user's custom accent
-  color from Settings). The `@theme inline` block below re-exposes them as
-  Tailwind utilities (bg-surface, text-fg, border-border, bg-accent, etc.)
-  so components can just use Tailwind classes instead of raw CSS vars.
+  Ponos design system — "Amethyst & Silver".
+  One source of truth: every colour, radius and font below is a token, and
+  every screen is built from the same few component classes (.btn, .field,
+  .card, .chip, .eyebrow). The accent is user-customisable at runtime;
+  everything accent-derived uses color-mix() so any chosen hue stays coherent.
+  Type hierarchy is deliberately 3 levels: display (headings), body, mono (data).
+  Spacing sticks to the 4/8/16/32/64 scale.
 */
 
+/* ---------- 1. Raw scales (9+ tonal steps each) ---------- */
 :root {
-  --color-bg: #fafaf9;
-  --color-surface: #ffffff;
-  --color-fg: #18181b;
-  --color-muted: #71717a;
-  --color-border: #e4e4e7;
-  --color-accent: #b08d3e;
-  --color-accent-fg: #ffffff;
-  --color-danger: #b3441e;
+  /* Silver: cool neutrals with a faint violet cast. Surfaces, borders and text all come from here. */
+  --silver-50: #f8f7fc;
+  --silver-100: #f3f2f8;
+  --silver-200: #e7e6ef;
+  --silver-300: #d6d4e2;
+  --silver-400: #b4b2c7;
+  --silver-500: #908ea6;
+  --silver-600: #6b6980;
+  --silver-700: #4a4960;
+  --silver-800: #2a2939;
+  --silver-900: #1b1a24;
+  --silver-950: #121118;
+
+  /* Accent scale, derived from the user's chosen accent so any hue stays coherent. */
+  --accent-100: color-mix(in oklab, var(--color-accent) 12%, #fff);
+  --accent-200: color-mix(in oklab, var(--color-accent) 25%, #fff);
+  --accent-300: color-mix(in oklab, var(--color-accent) 45%, #fff);
+  --accent-400: color-mix(in oklab, var(--color-accent) 70%, #fff);
+  --accent-500: var(--color-accent);
+  --accent-600: color-mix(in oklab, var(--color-accent) 82%, #000);
+  --accent-700: color-mix(in oklab, var(--color-accent) 64%, #000);
+  --accent-800: color-mix(in oklab, var(--color-accent) 46%, #000);
+  --accent-900: color-mix(in oklab, var(--color-accent) 30%, #000);
+
+  --silver: linear-gradient(135deg, #8f90a6 0%, #c9cad8 38%, #7c7d93 62%, #b9bacb 100%);
 }
 
+/* ---------- 2. Semantic tokens: LIGHT ----------
+   Roles: 2 panel colours (surface, raised) · 3 text levels (fg title, text body, muted)
+          3 vivid colours (accent = primary, success = mint, danger = coral) — used sparingly. */
+:root {
+  --bg-from: #f8f7fc;
+  --bg-to: #ebeaf3;
+  --color-bg: var(--silver-100);
+  --color-surface: #ffffff;
+  --color-raised: var(--silver-50);
+  --color-border: var(--silver-300);
+  --color-highlight: rgb(255 255 255 / 0.9);
+
+  --color-fg: var(--silver-900);
+  --color-text: var(--silver-700);
+  --color-muted: var(--silver-600);
+
+  --color-accent: #7a66c9; /* amethyst, user-overridable */
+  --color-accent-fg: #ffffff;
+  --color-accent-ink: var(--accent-600);
+  --color-success: #1f9d79; /* mint */
+  --color-success-fg: #ffffff;
+  --color-danger: #c2412d; /* coral */
+
+  --shadow-card: 0 1px 2px rgb(28 27 39 / 0.05), 0 8px 24px -12px rgb(28 27 39 / 0.12);
+}
+
+/* ---------- 3. Semantic tokens: DARK ---------- */
 [data-theme="dark"] {
-  --color-bg: #18181b;
-  --color-surface: #212124;
-  --color-fg: #fafaf9;
-  --color-muted: #a1a1aa;
-  --color-border: #3f3f46;
-  --color-accent: #c9a355;
-  --color-accent-fg: #18181b;
-  --color-danger: #e2734a;
+  --bg-from: #16151e;
+  --bg-to: #0e0d14;
+  --color-bg: var(--silver-950);
+  --color-surface: var(--silver-900);
+  --color-raised: color-mix(in oklab, var(--silver-900) 55%, var(--silver-800));
+  --color-border: var(--silver-800);
+  --color-highlight: rgb(255 255 255 / 0.06);
+
+  /* Lighter titles than body text, so headings pull the eye first. */
+  --color-fg: #f6f5fc;
+  --color-text: var(--silver-300);
+  --color-muted: var(--silver-500);
+
+  --color-accent-ink: var(--accent-300);
+  --color-success: #4fe0b6;
+  --color-success-fg: #08241b;
+  --color-danger: #ff8a75;
+
+  --silver: linear-gradient(135deg, #e4e5ef 0%, #a9aabd 40%, #f1f1f8 62%, #8e8fa5 100%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
+  --color-raised: var(--color-raised);
   --color-fg: var(--color-fg);
+  --color-text: var(--color-text);
   --color-muted: var(--color-muted);
   --color-border: var(--color-border);
   --color-accent: var(--color-accent);
   --color-accent-fg: var(--color-accent-fg);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-success: var(--color-success);
+  --color-success-fg: var(--color-success-fg);
   --color-danger: var(--color-danger);
 
-  --font-display: "Space Grotesk", "Inter", sans-serif;
-  --font-body: "Inter", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --color-accent-100: var(--accent-100);
+  --color-accent-200: var(--accent-200);
+  --color-accent-300: var(--accent-300);
+  --color-accent-400: var(--accent-400);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+  --color-accent-800: var(--accent-800);
+  --color-accent-900: var(--accent-900);
 
-  --radius-ponos: 6px;
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-ponos: 8px;
+  --radius-card: 14px;
 }
 
 * {
@@ -55,36 +128,99 @@
 html,
 body,
 #root {
+  min-height: 100%;
   height: 100%;
 }
 
 body {
   background-color: var(--color-bg);
-  color: var(--color-fg);
+  /* soft amethyst + silver atmosphere so surfaces never sit on a flat fill */
+  background-image:
+    radial-gradient(60rem 36rem at 95% -8%, color-mix(in oklab, var(--color-accent) 13%, transparent), transparent 70%),
+    radial-gradient(44rem 30rem at -8% 108%, color-mix(in oklab, #9fa1b8 14%, transparent), transparent 70%),
+    linear-gradient(165deg, var(--bg-from), var(--bg-to));
+  background-attachment: fixed;
+  color: var(--color-text);
   font-family: var(--font-body);
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-h4 {
+h1, h2, h3, h4 {
+  color: var(--color-fg);
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-/* Respect reduced-motion preferences */
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
 
-/* Visible keyboard focus ring, themed to the accent color */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-ponos)] px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply px-3 py-1 text-xs;
+  }
+  .btn-primary {
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 86%, #fff), var(--color-accent));
+    color: var(--color-accent-fg);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+  .btn-ghost {
+    @apply border border-border bg-surface text-fg hover:border-accent;
+  }
+  .btn-quiet {
+    @apply text-muted hover:bg-raised hover:text-fg;
+  }
+  .field {
+    @apply w-full rounded-[var(--radius-ponos)] border border-border bg-surface px-3 py-2 text-sm text-fg outline-none transition placeholder:text-muted;
+  }
+  .field:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+  .card {
+    @apply rounded-[var(--radius-card)] border border-border bg-surface;
+    box-shadow: var(--shadow-card), inset 0 1px 0 var(--color-highlight);
+  }
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.14em] text-muted;
+  }
+  .tab {
+    @apply rounded-[var(--radius-ponos)] px-3 py-1.5 text-sm text-muted transition-colors hover:bg-raised hover:text-fg;
+  }
+  .tab[data-active="true"] {
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 86%, #fff), var(--color-accent));
+    color: var(--color-accent-fg);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .silver-text {
+    background-image: var(--silver);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }

@@ -19,7 +19,7 @@ class User(AbstractUser):
         max_length=10, choices=ThemeMode.choices, default=ThemeMode.SYSTEM
     )
     # Hex color, e.g. "#B08D3E". Validated in the serializer.
-    accent_color = models.CharField(max_length=7, default="#B08D3E")
+    accent_color = models.CharField(max_length=7, default="#7A66C9")
     avatar_url = models.URLField(blank=True, default="")
 
     def __str__(self):

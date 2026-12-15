@@ -8,6 +8,7 @@ tokens for unsafe methods — no separate JWT layer needed for v1.
 """
 
 from pathlib import Path
+from urllib.parse import urlparse
 
 import dj_database_url
 from decouple import Csv, config
@@ -18,8 +19,25 @@ SECRET_KEY = config("SECRET_KEY", default="dev-secret-key-change-me")
 DEBUG = config("DEBUG", default=True, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 # Comma-separated if you have more than one (e.g. Vercel production + preview URLs).
-FRONTEND_URLS = config("FRONTEND_URL", default="http://localhost:5173", cast=Csv())
+# Entries without an http(s):// scheme (e.g. a placeholder) are ignored rather than crashing.
+FRONTEND_URLS = [
+    u.rstrip("/")
+    for u in config("FRONTEND_URL", default="http://localhost:5173", cast=Csv())
+    if u.startswith(("http://", "https://"))
+] or ["http://localhost:5173"]
 FRONTEND_URL = FRONTEND_URLS[0]
+
+# Trust hostnames we can work out ourselves, so a missing/placeholder ALLOWED_HOSTS
+# can't make every request (including the platform's health check) fail with a 400:
+#  - Render injects the service's public hostname as RENDER_EXTERNAL_HOSTNAME
+#  - the frontend's host, because Vercel proxies requests and forwards its own Host
+_render_host = config("RENDER_EXTERNAL_HOSTNAME", default="")
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+for _url in FRONTEND_URLS:
+    _host = urlparse(_url).hostname
+    if _host and _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -148,6 +166,9 @@ if not DEBUG:
     CSRF_COOKIE_SAMESITE = "None"
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
+    # The platform's health check is plain HTTP on an internal port; redirecting it to
+    # HTTPS would make the deploy look unhealthy. Everything else still redirects.
+    SECURE_REDIRECT_EXEMPT = [r"^api/accounts/csrf/$"]
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 7  # 1 week; raise once you're confident in HTTPS setup
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
@@ -166,6 +187,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
 }
 
 # ---- django-allauth ----

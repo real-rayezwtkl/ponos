@@ -25,10 +25,11 @@ calendar — split cleanly between "just me" and each group you're part of.
 - **Notifications** — in-app alerts for task assignments, accept/decline,
   buddy requests, and shared notes.
 - **File attachments** — attach files up to 5MB to any task.
-- **Theming** — light, dark, or system-matched, with a fully customizable
-  accent color, synced to your account.
-- **Sign-in via OAuth** (Google / GitHub) — no separate Ponos password to
-  manage.
+- **Theming** — an amethyst-and-silver design system in light, dark, or
+  system-matched modes, with a fully customizable accent color synced to your
+  account.
+- **Sign in your way** — Google, GitHub, or email + password (rate-limited,
+  hashed with Django's PBKDF2).
 - Ships as a **website**, an **Android app**, and a **Windows/Linux desktop
   app** from one codebase.
 

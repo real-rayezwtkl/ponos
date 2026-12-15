@@ -28,7 +28,7 @@ export default function Buddies() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h2 className="text-2xl font-semibold">Buddies</h2>
+      <h2 className="text-3xl font-semibold">Buddies</h2>
       <p className="mt-1 text-sm text-muted">
         Connect one-to-one with someone to assign each other tasks and keep each other accountable.
       </p>
@@ -38,12 +38,12 @@ export default function Buddies() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="Their username"
-          className="flex-1 rounded-[var(--radius-ponos)] border border-border bg-surface px-3 py-1.5 text-sm outline-none placeholder:text-muted"
+          className="flex-1 field"
         />
         <button
           type="submit"
           disabled={submitting || !username.trim()}
-          className="rounded-[var(--radius-ponos)] bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg disabled:opacity-50"
+          className="btn btn-primary"
         >
           Send request
         </button>
@@ -53,14 +53,14 @@ export default function Buddies() {
       {incoming.length > 0 && (
         <section className="mt-8">
           <h3 className="text-sm font-medium text-muted">Incoming requests</h3>
-          <ul className="mt-2 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+          <ul className="card mt-2 divide-y divide-border">
             {incoming.map((r) => (
               <li key={r.id} className="flex items-center justify-between px-4 py-3">
                 <span className="text-sm">{r.from_user.first_name || r.from_user.username}</span>
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => respond(r.id, 'accept')}
-                    className="rounded-[var(--radius-ponos)] bg-accent px-2.5 py-1 text-xs font-medium text-accent-fg"
+                    className="btn btn-primary btn-sm"
                   >
                     Accept
                   </button>
@@ -80,7 +80,7 @@ export default function Buddies() {
       {sent.length > 0 && (
         <section className="mt-8">
           <h3 className="text-sm font-medium text-muted">Sent requests</h3>
-          <ul className="mt-2 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+          <ul className="card mt-2 divide-y divide-border">
             {sent.map((r) => (
               <li key={r.id} className="flex items-center justify-between px-4 py-3">
                 <span className="text-sm text-muted">{r.to_user.first_name || r.to_user.username}</span>
@@ -102,7 +102,7 @@ export default function Buddies() {
             No buddies yet — send a request above to get started.
           </div>
         ) : (
-          <ul className="mt-2 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+          <ul className="card mt-2 divide-y divide-border">
             {buddies.map((b) => {
               const other = b.from_user.id === user?.id ? b.to_user : b.from_user
               return (

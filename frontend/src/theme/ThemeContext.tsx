@@ -4,7 +4,7 @@ import { apiClient } from '../api/client'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-const DEFAULT_ACCENT = '#B08D3E'
+const DEFAULT_ACCENT = '#7A66C9'
 const STORAGE_KEY = 'ponos:theme'
 
 interface StoredTheme {
@@ -34,6 +34,17 @@ function readStoredTheme(): StoredTheme {
   return { mode: 'system', accent: DEFAULT_ACCENT }
 }
 
+/** Pick white or near-black text for a given accent, so any custom colour stays readable. */
+function readableOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16)
+  const lin = (c: number) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+  }
+  const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return lum > 0.4 ? '#17161f' : '#ffffff'
+}
+
 function systemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
@@ -47,6 +58,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', resolvedMode)
     document.documentElement.style.setProperty('--color-accent', accent)
+    document.documentElement.style.setProperty('--color-accent-fg', readableOn(accent))
   }, [resolvedMode, accent])
 
   // Track OS-level scheme changes when in "system" mode.

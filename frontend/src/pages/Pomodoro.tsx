@@ -135,14 +135,12 @@ export default function Pomodoro() {
       <h2 className="text-left text-2xl font-semibold">Pomodoro</h2>
       <p className="mt-1 text-left text-sm text-muted">Focus sessions, optionally tied to a task.</p>
 
-      <div className="mt-6 inline-flex rounded-[var(--radius-ponos)] border border-border bg-surface p-1">
+      <div className="mt-6 inline-flex card p-1">
         {(Object.keys(LABELS) as Mode[]).map((m) => (
           <button
             key={m}
             onClick={() => reset(m)}
-            className={`rounded-[calc(var(--radius-ponos)-2px)] px-3 py-1.5 text-sm transition-colors ${
-              mode === m ? 'bg-accent text-accent-fg' : 'text-fg hover:bg-bg'
-            }`}
+            data-active={mode === m} className="tab"
           >
             {LABELS[m]}
           </button>
@@ -151,21 +149,22 @@ export default function Pomodoro() {
 
       <div className="relative mx-auto mt-8 h-64 w-64">
         <svg viewBox="0 0 220 220" className="h-full w-full -rotate-90">
-          <circle cx="110" cy="110" r={R} fill="none" stroke="var(--color-border)" strokeWidth="3" />
+          <circle cx="110" cy="110" r={R} fill="none" stroke="var(--color-border)" strokeWidth="6" />
           <circle
             cx="110"
             cy="110"
             r={R}
             fill="none"
-            stroke="var(--color-accent)"
-            strokeWidth="3"
+            stroke={mode === "focus" ? "var(--color-accent)" : "var(--color-success)"}
+            strokeWidth="6"
+            style={{ filter: `drop-shadow(0 0 6px color-mix(in oklab, ${mode === "focus" ? "var(--color-accent)" : "var(--color-success)"} 55%, transparent))`, transition: "stroke-dashoffset 0.25s linear" }}
             strokeLinecap="round"
             strokeDasharray={C}
             strokeDashoffset={C * (1 - progress)}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono text-5xl tracking-tight">{fmt(remaining)}</span>
+          <span className="font-mono text-6xl font-light tracking-tight">{fmt(remaining)}</span>
           <span className="mt-1 text-xs text-muted">{LABELS[mode]}</span>
         </div>
       </div>
@@ -176,7 +175,7 @@ export default function Pomodoro() {
             Pause
           </button>
         ) : (
-          <button onClick={start} disabled={remaining === 0} className="rounded-[var(--radius-ponos)] bg-accent px-5 py-2 text-sm font-medium text-accent-fg disabled:opacity-50">
+          <button onClick={start} disabled={remaining === 0} className="btn btn-primary">
             {remaining < total ? 'Resume' : 'Start'}
           </button>
         )}
@@ -195,7 +194,7 @@ export default function Pomodoro() {
             value={durations[mode]}
             onChange={(e) => updateDuration(e.target.value)}
             disabled={running}
-            className="w-16 rounded-[var(--radius-ponos)] border border-border bg-surface px-2 py-1 font-mono text-sm text-fg"
+            className="field w-16 !px-2 !py-1 font-mono"
           />
         </label>
         {mode === 'focus' && (
@@ -203,7 +202,7 @@ export default function Pomodoro() {
             value={taskId}
             onChange={(e) => setTaskId(e.target.value)}
             disabled={running}
-            className="max-w-[12rem] rounded-[var(--radius-ponos)] border border-border bg-surface px-2 py-1 text-sm"
+            className="field w-auto max-w-[12rem] !px-2 !py-1"
           >
             <option value="">No linked task</option>
             {tasks.map((t) => (

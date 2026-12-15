@@ -38,10 +38,10 @@ export default function Todos() {
   if (!userLoading && error === 'not_authenticated') {
     return (
       <div>
-        <h2 className="text-2xl font-semibold">To-do</h2>
+        <h2 className="text-3xl font-semibold">To-do</h2>
         <div className="mt-6 rounded-[var(--radius-ponos)] border border-dashed border-border p-8 text-center text-sm text-muted">
           You're not signed in yet.{' '}
-          <a href="/accounts/login/" className="text-accent underline">
+          <a href="/accounts/login/" className="text-accent-ink underline">
             Sign in
           </a>{' '}
           to see your tasks.
@@ -52,7 +52,7 @@ export default function Todos() {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold">To-do</h2>
+      <h2 className="text-3xl font-semibold">To-do</h2>
       <p className="mt-1 text-sm text-muted">
         Personal tasks, plus anything assigned or suggested to you from your groups or buddies.
       </p>
@@ -99,7 +99,7 @@ export default function Todos() {
             </div>
           )}
 
-          <ul>
+          <ul className="card px-4 empty:hidden">
             {active.map((task) => (
               <TaskItem
                 key={task.id}
@@ -118,7 +118,7 @@ export default function Todos() {
               <summary className="cursor-pointer text-xs text-muted">
                 {completed.length} completed
               </summary>
-              <ul className="mt-2">
+              <ul className="card mt-2 px-4">
                 {completed.map((task) => (
                   <TaskItem
                     key={task.id}
@@ -142,9 +142,7 @@ function ScopeTab({ label, active, onClick }: { label: string; active: boolean; 
   return (
     <button
       onClick={onClick}
-      className={`rounded-[var(--radius-ponos)] px-3 py-1.5 text-sm transition-colors ${
-        active ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface hover:text-fg'
-      }`}
+      data-active={active} className="tab"
     >
       {label}
     </button>

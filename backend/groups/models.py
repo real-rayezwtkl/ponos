@@ -9,7 +9,7 @@ class Group(models.Model):
 
     name = models.CharField(max_length=120)
     description = models.CharField(max_length=280, blank=True, default="")
-    color = models.CharField(max_length=7, default="#B08D3E")
+    color = models.CharField(max_length=7, default="#7A66C9")
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="groups_created")
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -18,8 +18,10 @@ stop at any one and confirm it before moving on.
 2. Render dashboard → **New → Blueprint** → select the repo. Render reads
    `render.yaml` and creates the Postgres DB (`ponos-db`) and the web service
    (`ponos-api`). `SECRET_KEY` and `DATABASE_URL` are filled in automatically.
-3. When prompted for the `sync: false` variables, leave them blank for now —
-   you'll set them in Checkpoint 3.
+3. Render will ask for `FRONTEND_URL` and the Google/GitHub keys (`sync: false`).
+   Type any placeholder for now (e.g. `x`) — you'll set the real values in
+   Checkpoint 3. `ALLOWED_HOSTS` is **not** needed: the app automatically
+   trusts its own Render hostname and your `FRONTEND_URL` host.
 4. Wait for the first deploy to finish. Note your URL, e.g.
    `https://ponos-api.onrender.com`.
 
@@ -27,8 +29,8 @@ stop at any one and confirm it before moving on.
 should see `{"csrfToken": "..."}`.
 (Free tier sleeps after 15 min idle; the first request after that takes ~30–50s.)
 
-> If the first deploy fails with `DisallowedHost`, set `ALLOWED_HOSTS` to
-> `ponos-api.onrender.com` and redeploy.
+> **Render may add a suffix to your service name** (e.g. `ponos-api-cyd9.onrender.com`).
+> Always copy the exact URL from the Render dashboard — you'll need it for `vercel.json`.
 
 ## Checkpoint 2 — Frontend live on Vercel
 
@@ -50,8 +52,9 @@ should see `{"csrfToken": "..."}`.
 
    | Key | Value |
    |---|---|
-   | `FRONTEND_URL` | `https://ponos-you.vercel.app` |
-   | `ALLOWED_HOSTS` | `ponos-api.onrender.com,ponos-you.vercel.app` |
+   | `FRONTEND_URL` | `https://ponos-you.vercel.app` (scheme included, no trailing slash) |
+
+   (`ALLOWED_HOSTS` is derived automatically — leave it unset.)
 
 2. **Google:** [Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials)
    → Create OAuth client ID (Web application).
@@ -98,7 +101,8 @@ files. Use Cloudflare R2 (free tier, S3-compatible):
 | Symptom | Likely cause |
 |---|---|
 | Sign-in button → Google error `redirect_uri_mismatch` | Redirect URI in Google console doesn't exactly match `https://<vercel-domain>/accounts/google/login/callback/` |
-| Signed in, then immediately signed out | `FRONTEND_URL` / `ALLOWED_HOSTS` missing the Vercel domain on Render |
+| Render deploy "Timed out" at the health check, logs full of `GET /api/accounts/csrf/ ... 400` | Django rejected the host (`DisallowedHost`). Fixed in code (the app now trusts `RENDER_EXTERNAL_HOSTNAME`); if you see it on an older version, set `ALLOWED_HOSTS` to your exact `*.onrender.com` hostname |
+| Signed in, then immediately signed out | `FRONTEND_URL` on Render missing/incorrect (must be the exact Vercel URL) |
 | `/api/...` returns the React page | `vercel.json` still has `YOUR-RENDER-SERVICE`, or wasn't redeployed |
 | Writes fail with 403 (CSRF) | `FRONTEND_URL` on Render doesn't exactly match your Vercel URL (scheme included, no trailing slash) |
 | Everything is slow after idling | Render free tier cold start (~30–50s); a paid instance removes it |

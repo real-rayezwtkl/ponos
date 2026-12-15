@@ -27,10 +27,9 @@ services:
           name: ponos-db
           property: connectionString
       # Fill these in the Render dashboard after the first deploy:
-      - key: ALLOWED_HOSTS
-        sync: false   # ponos-api.onrender.com,your-app.vercel.app
+      # ALLOWED_HOSTS is derived automatically (Render hostname + FRONTEND_URL host).
       - key: FRONTEND_URL
-        sync: false   # https://your-app.vercel.app
+        sync: false   # https://your-app.vercel.app (set after the Vercel deploy)
       - key: GOOGLE_OAUTH_CLIENT_ID
         sync: false
       - key: GOOGLE_OAUTH_CLIENT_SECRET

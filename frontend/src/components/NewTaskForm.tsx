@@ -45,7 +45,7 @@ export function NewTaskForm({ assignees, assigneePlaceholder = 'Assign to…', o
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2 rounded-[var(--radius-ponos)] border border-border bg-surface p-3">
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2 card p-3">
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -88,7 +88,7 @@ export function NewTaskForm({ assignees, assigneePlaceholder = 'Assign to…', o
       <button
         type="submit"
         disabled={submitting || !title.trim()}
-        className="rounded-[var(--radius-ponos)] bg-accent px-3 py-1 text-xs font-medium text-accent-fg disabled:opacity-50"
+        className="btn btn-primary btn-sm"
       >
         Add
       </button>

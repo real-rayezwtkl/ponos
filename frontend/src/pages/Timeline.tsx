@@ -18,7 +18,7 @@ export default function Timeline() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h2 className="text-2xl font-semibold">Timeline</h2>
+      <h2 className="text-3xl font-semibold">Timeline</h2>
       <p className="mt-1 text-sm text-muted">
         Tell Ponos when you're generally free, and it'll suggest when to fit your pending tasks.
       </p>
@@ -29,7 +29,7 @@ export default function Timeline() {
           <select
             value={weekday}
             onChange={(e) => setWeekday(Number(e.target.value))}
-            className="rounded-[var(--radius-ponos)] border border-border bg-surface px-2 py-1.5 text-sm"
+            className="field w-auto !px-2"
           >
             {WEEKDAYS.map((d, i) => (
               <option key={d} value={i}>
@@ -41,24 +41,24 @@ export default function Timeline() {
             type="time"
             value={start}
             onChange={(e) => setStart(e.target.value)}
-            className="rounded-[var(--radius-ponos)] border border-border bg-surface px-2 py-1.5 text-sm"
+            className="field w-auto !px-2"
           />
           <span className="text-sm text-muted">to</span>
           <input
             type="time"
             value={end}
             onChange={(e) => setEnd(e.target.value)}
-            className="rounded-[var(--radius-ponos)] border border-border bg-surface px-2 py-1.5 text-sm"
+            className="field w-auto !px-2"
           />
           <button
             type="submit"
-            className="rounded-[var(--radius-ponos)] bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg"
+            className="btn btn-primary"
           >
             Add
           </button>
         </form>
 
-        <ul className="mt-3 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+        <ul className="card mt-3 divide-y divide-border">
           {windows.length === 0 ? (
             <li className="px-4 py-4 text-center text-sm text-muted">
               No availability set yet — add a block above so the planner has something to work with.
@@ -85,7 +85,7 @@ export default function Timeline() {
             <button
               onClick={() => preview()}
               disabled={loading}
-              className="rounded-[var(--radius-ponos)] border border-border px-3 py-1.5 text-xs text-fg hover:bg-bg disabled:opacity-50"
+              className="btn btn-ghost btn-sm"
             >
               Preview
             </button>
@@ -93,7 +93,7 @@ export default function Timeline() {
               <button
                 onClick={() => apply()}
                 disabled={loading}
-                className="rounded-[var(--radius-ponos)] bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg disabled:opacity-50"
+                className="btn btn-primary btn-sm"
               >
                 Add to calendar
               </button>
@@ -101,10 +101,10 @@ export default function Timeline() {
           </div>
         </div>
 
-        {applied && <p className="mt-2 text-xs text-accent">Added to your calendar.</p>}
+        {applied && <p className="mt-2 text-xs text-accent-ink">Added to your calendar.</p>}
 
         {suggestions.length > 0 && (
-          <ul className="mt-3 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+          <ul className="card mt-3 divide-y divide-border">
             {suggestions.map((s, i) => (
               <li key={i} className="px-4 py-2.5 text-sm">
                 <span className="font-medium">{s.title}</span>

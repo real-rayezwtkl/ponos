@@ -47,7 +47,7 @@ export default function Groups() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h2 className="text-2xl font-semibold">Groups</h2>
+      <h2 className="text-3xl font-semibold">Groups</h2>
       <p className="mt-1 text-sm text-muted">
         Assign or suggest tasks (from the To-do tab), and keep shared notes with each group.
       </p>
@@ -57,12 +57,12 @@ export default function Groups() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="New group name"
-          className="flex-1 rounded-[var(--radius-ponos)] border border-border bg-surface px-3 py-1.5 text-sm outline-none placeholder:text-muted"
+          className="flex-1 field"
         />
         <button
           type="submit"
           disabled={!newName.trim()}
-          className="rounded-[var(--radius-ponos)] bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg disabled:opacity-50"
+          className="btn btn-primary"
         >
           Create
         </button>
@@ -80,9 +80,7 @@ export default function Groups() {
               <button
                 key={g.id}
                 onClick={() => setSelectedId(g.id)}
-                className={`rounded-[var(--radius-ponos)] px-3 py-1.5 text-sm transition-colors ${
-                  selected?.id === g.id ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface hover:text-fg'
-                }`}
+                data-active={selected?.id === g.id} className="tab"
               >
                 {g.name}
               </button>
@@ -143,7 +141,7 @@ function GroupDetail({ group, onChanged }: { group: Group; onChanged: () => Prom
     <div className="mt-5 grid gap-8 md:grid-cols-[1fr_1.4fr]">
       <section>
         <h3 className="text-sm font-medium text-muted">Members ({group.member_count})</h3>
-        <ul className="mt-2 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+        <ul className="card mt-2 divide-y divide-border">
           {group.members.map((m) => (
             <li key={m.id} className="flex items-center justify-between px-3 py-2 text-sm">
               <span>{m.user.first_name || m.user.username}</span>
@@ -156,7 +154,7 @@ function GroupDetail({ group, onChanged }: { group: Group; onChanged: () => Prom
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Add by username"
-            className="min-w-0 flex-1 rounded-[var(--radius-ponos)] border border-border bg-surface px-3 py-1.5 text-sm outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 field"
           />
           <button className="rounded-[var(--radius-ponos)] border border-border px-3 py-1.5 text-sm hover:border-accent">
             Add
@@ -167,7 +165,7 @@ function GroupDetail({ group, onChanged }: { group: Group; onChanged: () => Prom
 
       <section>
         <h3 className="text-sm font-medium text-muted">Notes</h3>
-        <form onSubmit={addNote} className="mt-2 space-y-2 rounded-[var(--radius-ponos)] border border-border bg-surface p-3">
+        <form onSubmit={addNote} className="mt-2 space-y-2 card p-3">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -188,7 +186,7 @@ function GroupDetail({ group, onChanged }: { group: Group; onChanged: () => Prom
             </label>
             <button
               disabled={!content.trim()}
-              className="rounded-[var(--radius-ponos)] bg-accent px-3 py-1 text-xs font-medium text-accent-fg disabled:opacity-50"
+              className="btn btn-primary btn-sm"
             >
               Save note
             </button>
@@ -197,7 +195,7 @@ function GroupDetail({ group, onChanged }: { group: Group; onChanged: () => Prom
 
         <ul className="mt-3 space-y-2">
           {notes.map((n) => (
-            <li key={n.id} className="rounded-[var(--radius-ponos)] border border-border bg-surface p-3 text-sm">
+            <li key={n.id} className="card p-3 text-sm">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-medium">{n.title || 'Untitled'}</p>
                 <button onClick={() => removeNote(n.id)} className="text-xs text-muted hover:text-fg">

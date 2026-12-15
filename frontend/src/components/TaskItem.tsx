@@ -4,7 +4,7 @@ import type { Task, TaskPriority } from '../api/types'
 
 const PRIORITY_STYLES: Record<TaskPriority, string> = {
   high: 'border-danger text-danger',
-  medium: 'border-accent text-accent',
+  medium: 'border-accent text-accent-ink',
   low: 'border-border text-muted',
 }
 
@@ -55,7 +55,7 @@ export function TaskItem({
           disabled={awaitingMyResponse}
           aria-label={isDone ? 'Mark as not done' : 'Mark as done'}
           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors disabled:opacity-30 ${
-            isDone ? 'border-accent bg-accent text-accent-fg' : 'border-border hover:border-accent'
+            isDone ? 'border-success bg-success text-success-fg' : 'border-border hover:border-accent'
           }`}
         >
           {isDone && (
@@ -73,7 +73,7 @@ export function TaskItem({
                 {task.suggested_by ? 'Suggested' : 'Assigned'} by {task.owner.first_name || task.owner.username}
               </span>
             )}
-            {awaitingTheirResponse && <span className="text-accent">Awaiting their response</span>}
+            {awaitingTheirResponse && <span className="text-accent-ink">Awaiting their response</span>}
             {dueLabel && <span className="font-mono">{dueLabel}</span>}
           </div>
         </div>
@@ -82,7 +82,7 @@ export function TaskItem({
           <div className="flex shrink-0 gap-1.5">
             <button
               onClick={() => onRespond(task.id, 'accept')}
-              className="rounded-[var(--radius-ponos)] bg-accent px-2.5 py-1 text-xs font-medium text-accent-fg"
+              className="btn btn-primary btn-sm"
             >
               Accept
             </button>
@@ -133,11 +133,11 @@ function AttachmentPanel({ taskId }: { taskId: number }) {
   const { attachments, uploadError, upload, remove } = useTaskAttachments(taskId)
 
   return (
-    <div className="mb-3 ml-8 rounded-[var(--radius-ponos)] border border-border bg-surface p-3">
+    <div className="mb-3 ml-8 card p-3">
       <ul className="space-y-1.5">
         {attachments.map((a) => (
           <li key={a.id} className="flex items-center justify-between text-xs">
-            <a href={a.file} target="_blank" rel="noreferrer" className="truncate text-accent hover:underline">
+            <a href={a.file} target="_blank" rel="noreferrer" className="truncate text-accent-ink hover:underline">
               {a.original_name}
             </a>
             <div className="flex shrink-0 items-center gap-2 text-muted">
@@ -151,7 +151,7 @@ function AttachmentPanel({ taskId }: { taskId: number }) {
         {attachments.length === 0 && <li className="text-xs text-muted">No files attached.</li>}
       </ul>
 
-      <label className="mt-2 inline-block cursor-pointer text-xs text-accent hover:underline">
+      <label className="mt-2 inline-block cursor-pointer text-xs text-accent-ink hover:underline">
         Attach a file (max 5 MB)
         <input
           type="file"

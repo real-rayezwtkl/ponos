@@ -99,3 +99,39 @@ class PonosApiFlowTests(APITestCase):
         self.assertEqual(s.status_code, 201)
         done = self.client.post(f"/api/pomodoro/sessions/{s.data['id']}/complete/")
         self.assertEqual(done.data["status"], "completed")
+
+
+class EmailPasswordAuthTests(APITestCase):
+    payload = {"username": "nova_k", "email": "Nova@Example.com", "password": "Sturdy-pass-92", "first_name": "Nova"}
+
+    def test_register_logs_in_and_normalises_email(self):
+        res = self.client.post("/api/accounts/register/", self.payload)
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(res.data["email"], "nova@example.com")
+        self.assertEqual(self.client.get("/api/accounts/me/").status_code, 200)
+
+    def test_register_validation(self):
+        User.objects.create_user("taken", "taken@example.com", "pw")
+        bad_user = self.client.post("/api/accounts/register/", {**self.payload, "username": "taken"})
+        self.assertIn("username", bad_user.data)
+        bad_email = self.client.post("/api/accounts/register/", {**self.payload, "email": "TAKEN@example.com"})
+        self.assertIn("email", bad_email.data)
+        weak = self.client.post("/api/accounts/register/", {**self.payload, "password": "12345678"})
+        self.assertIn("password", weak.data)
+        short = self.client.post("/api/accounts/register/", {**self.payload, "username": "a b"})
+        self.assertIn("username", short.data)
+
+    def test_login_by_email_or_username_and_logout(self):
+        User.objects.create_user("nova_k", "nova@example.com", "Sturdy-pass-92")
+        for ident in ("nova@example.com", "NOVA_K"):
+            res = self.client.post("/api/accounts/login/", {"identifier": ident, "password": "Sturdy-pass-92"})
+            self.assertEqual(res.status_code, 200, ident)
+        self.assertEqual(self.client.post("/api/accounts/logout/").status_code, 204)
+        self.assertIn(self.client.get("/api/accounts/me/").status_code, (401, 403))
+
+    def test_login_failure_is_generic(self):
+        User.objects.create_user("nova_k", "nova@example.com", "Sturdy-pass-92")
+        wrong_pw = self.client.post("/api/accounts/login/", {"identifier": "nova_k", "password": "nope"})
+        no_user = self.client.post("/api/accounts/login/", {"identifier": "ghost", "password": "nope"})
+        self.assertEqual(wrong_pw.status_code, 400)
+        self.assertEqual(wrong_pw.data, no_user.data)

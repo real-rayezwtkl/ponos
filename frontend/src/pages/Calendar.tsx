@@ -63,7 +63,7 @@ export default function CalendarPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h2 className="text-2xl font-semibold">Calendar</h2>
+      <h2 className="text-3xl font-semibold">Calendar</h2>
       <p className="mt-1 text-sm text-muted">Your own calendar, plus a separate one per group.</p>
 
       <div className="mt-5 flex flex-wrap gap-1 border-b border-border pb-3">
@@ -71,16 +71,14 @@ export default function CalendarPage() {
           <button
             key={tab.id}
             onClick={() => setScope(tab.id)}
-            className={`rounded-[var(--radius-ponos)] px-3 py-1.5 text-sm transition-colors ${
-              scope === tab.id ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface hover:text-fg'
-            }`}
+            data-active={scope === tab.id} className="tab"
           >
             {tab.name}
           </button>
         ))}
       </div>
 
-      <form onSubmit={addEvent} className="mt-4 flex flex-wrap items-center gap-2 rounded-[var(--radius-ponos)] border border-border bg-surface p-3">
+      <form onSubmit={addEvent} className="mt-4 flex flex-wrap items-center gap-2 card p-3">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -89,7 +87,7 @@ export default function CalendarPage() {
         />
         <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} className="rounded-[var(--radius-ponos)] border border-border bg-transparent px-2 py-1 text-xs" />
         <input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} className="rounded-[var(--radius-ponos)] border border-border bg-transparent px-2 py-1 text-xs" />
-        <button disabled={!title.trim() || !start} className="rounded-[var(--radius-ponos)] bg-accent px-3 py-1 text-xs font-medium text-accent-fg disabled:opacity-50">
+        <button disabled={!title.trim() || !start} className="btn btn-primary btn-sm">
           Add
         </button>
       </form>
@@ -105,12 +103,12 @@ export default function CalendarPage() {
               <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
                 {new Date(day).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
               </h3>
-              <ul className="mt-1 divide-y divide-border rounded-[var(--radius-ponos)] border border-border bg-surface">
+              <ul className="card mt-1 divide-y divide-border">
                 {items.map((ev) => (
                   <li key={ev.id} className="group flex items-center justify-between px-3 py-2.5 text-sm">
                     <div>
                       <span>{ev.title}</span>
-                      {ev.linked_task && <span className="ml-2 text-xs text-accent">task</span>}
+                      {ev.linked_task && <span className="ml-2 text-xs text-accent-ink">task</span>}
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-muted">

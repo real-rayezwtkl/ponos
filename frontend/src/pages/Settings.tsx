@@ -11,12 +11,12 @@ const MODE_OPTIONS: { value: ThemeMode; label: string }[] = [
 // A small, deliberate set of accents that read well against both themes —
 // not just a generic rainbow swatch strip.
 const ACCENT_PRESETS = [
-  { label: 'Bronze (default)', hex: DEFAULT_ACCENT_COLOR },
-  { label: 'Slate blue', hex: '#4C6B8A' },
-  { label: 'Moss', hex: '#5C7A4F' },
-  { label: 'Clay', hex: '#B3441E' },
-  { label: 'Plum', hex: '#6E4C6E' },
-  { label: 'Charcoal', hex: '#3F3F46' },
+  { label: 'Amethyst (default)', hex: DEFAULT_ACCENT_COLOR },
+  { label: 'Indigo', hex: '#5B6CE0' },
+  { label: 'Orchid', hex: '#A25BC4' },
+  { label: 'Silver', hex: '#8A8FA3' },
+  { label: 'Teal', hex: '#3E8E94' },
+  { label: 'Ember', hex: '#C46A3E' },
 ]
 
 export default function Settings() {
@@ -31,19 +31,25 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h2 className="text-2xl font-semibold">Settings</h2>
+      <h2 className="text-3xl font-semibold">Settings</h2>
       <p className="mt-1 text-sm text-muted">Appearance preferences sync to your account.</p>
+
+      <div className="card mt-6 flex flex-wrap items-center gap-3 p-4" aria-label="Theme preview">
+        <button className="btn btn-primary btn-sm">Primary</button>
+        <button className="btn btn-ghost btn-sm">Secondary</button>
+        <span className="rounded-full border border-border bg-raised px-2.5 py-0.5 text-xs text-accent-ink">Chip</span>
+        <span className="field !w-auto !py-1 text-xs text-muted">Input</span>
+        <span className="ml-auto text-xs text-muted">Preview</span>
+      </div>
 
       <section className="mt-8">
         <h3 className="text-sm font-medium text-muted">Theme</h3>
-        <div className="mt-3 inline-flex rounded-[var(--radius-ponos)] border border-border bg-surface p-1">
+        <div className="mt-3 inline-flex card p-1">
           {MODE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               onClick={() => setMode(opt.value)}
-              className={`rounded-[calc(var(--radius-ponos)-2px)] px-4 py-1.5 text-sm transition-colors ${
-                mode === opt.value ? 'bg-accent text-accent-fg' : 'text-fg hover:bg-bg'
-              }`}
+              data-active={mode === opt.value} className="tab"
             >
               {opt.label}
             </button>
@@ -101,7 +107,7 @@ export default function Settings() {
             onBlur={applyCustomHex}
             onKeyDown={(e) => e.key === 'Enter' && applyCustomHex()}
             placeholder="#B08D3E"
-            className="w-32 rounded-[var(--radius-ponos)] border border-border bg-surface px-3 py-1.5 font-mono text-sm"
+            className="field w-32 font-mono"
           />
           <span className="text-xs text-muted">Custom hex</span>
         </div>

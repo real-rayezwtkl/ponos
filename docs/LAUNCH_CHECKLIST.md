@@ -12,6 +12,12 @@ you're launching to the public at scale.
       your own domain).
 - [ ] Pick a final license if MIT isn't right for you (swap `LICENSE`).
 
+## Email/password accounts
+
+- [ ] Email addresses are **not verified** at sign-up. Before a wide public
+      launch, add email verification (and password reset) with a transactional
+      email provider, so nobody can register with an address they don't own.
+
 ## Google/GitHub OAuth consent screen
 
 - [ ] Add the privacy policy URL to the OAuth consent screen config.
