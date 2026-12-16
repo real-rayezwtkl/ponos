@@ -103,8 +103,11 @@ files. Use Cloudflare R2 (free tier, S3-compatible):
 | Sign-in button → Google error `redirect_uri_mismatch` | Redirect URI in Google console doesn't exactly match `https://<vercel-domain>/accounts/google/login/callback/` |
 | Render deploy "Timed out" at the health check, logs full of `GET /api/accounts/csrf/ ... 400` | Django rejected the host (`DisallowedHost`). Fixed in code (the app now trusts `RENDER_EXTERNAL_HOSTNAME`); if you see it on an older version, set `ALLOWED_HOSTS` to your exact `*.onrender.com` hostname |
 | Signed in, then immediately signed out | `FRONTEND_URL` on Render missing/incorrect (must be the exact Vercel URL) |
+| `/api/...` returns the React page (even though `vercel.json` looks right) | Use regex rules (`/api/(.*)` → `.../api/$1`), not `/api/:path*` — the latter can miss URLs with a trailing slash. Then redeploy and retest in a private window |
 | `/api/...` returns the React page | `vercel.json` still has `YOUR-RENDER-SERVICE`, or wasn't redeployed |
 | Writes fail with 403 (CSRF) | `FRONTEND_URL` on Render doesn't exactly match your Vercel URL (scheme included, no trailing slash) |
+| Sign-up shows "Couldn't reach the server" | The browser got no response. Most common: `VITE_API_URL` is set in Vercel (delete it, then **Redeploy** — env vars are baked in at build time). Also check the Network tab for a red/blocked `register/` request |
+| Sign-up shows "unexpected response (HTTP 400)" | Django rejected the host: `FRONTEND_URL` on Render is missing or not exactly your Vercel URL |
 | Everything is slow after idling | Render free tier cold start (~30–50s); a paid instance removes it |
 
 Both platforms auto-deploy on every push to `main`; Render's build runs

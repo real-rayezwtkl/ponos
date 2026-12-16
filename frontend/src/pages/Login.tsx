@@ -73,8 +73,19 @@ export default function Login() {
       if (mode === 'signin') await login(identifier.trim(), password)
       else await register({ username: username.trim(), email: email.trim(), password, first_name: name.trim() })
     } catch (err) {
-      const data = (err as { response?: { data?: FieldErrors } })?.response?.data
-      setErrors(data ?? { detail: "Couldn't reach the server. Check your connection and try again." })
+      const resp = (err as { response?: { status: number; data: unknown } })?.response
+      console.error('[auth] request failed', { status: resp?.status, err })
+      if (!resp) {
+        // No response at all: offline, blocked by CORS/an extension, or the API URL is wrong.
+        setErrors({ detail: "Couldn't reach the server. Check your connection and try again." })
+      } else if (resp.data && typeof resp.data === 'object') {
+        // Normal API error: {username: "..."} / {detail: "..."}
+        const d = resp.data as FieldErrors
+        setErrors(d.detail || d.username || d.email || d.password ? d : { detail: `Something went wrong (HTTP ${resp.status}).` })
+      } else {
+        // The server answered with a non-JSON page (misconfigured host, gateway error, cold start…)
+        setErrors({ detail: `The server returned an unexpected response (HTTP ${resp.status}). If this keeps happening, the deployment may be misconfigured.` })
+      }
     } finally {
       setBusy(false)
     }

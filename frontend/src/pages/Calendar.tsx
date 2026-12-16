@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { apiClient } from '../api/client'
+import { apiClient, asList } from '../api/client'
 import { useGroups } from '../api/hooks'
 import type { Paginated } from '../api/types'
 
@@ -24,7 +24,7 @@ export default function CalendarPage() {
     const params = scope === 'self' ? { scope: 'self' } : { group: scope }
     apiClient
       .get<Paginated<EventRow>>('/api/calendar/events/', { params })
-      .then((res) => setEvents(res.data.results))
+      .then((res) => setEvents(asList(res.data)))
       .catch(() => {})
   }, [scope])
 

@@ -21,3 +21,16 @@ apiClient.interceptors.request.use((config) => {
   }
   return config
 })
+
+if (import.meta.env.PROD && import.meta.env.VITE_API_URL) {
+  // Cross-origin API calls need CORS + third-party cookies. On Vercel, leave VITE_API_URL empty
+  // so the /api proxy in vercel.json keeps everything same-origin.
+  console.warn(`[ponos] VITE_API_URL is set (${import.meta.env.VITE_API_URL}); requests go cross-origin.`)
+}
+
+/** Pull the array out of a DRF response, tolerating anything unexpected (e.g. an HTML error page). */
+export function asList<T>(data: unknown): T[] {
+  const results = (data as { results?: unknown } | null)?.results
+  if (Array.isArray(results)) return results as T[]
+  return Array.isArray(data) ? (data as T[]) : []
+}

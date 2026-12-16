@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { apiClient } from './client'
+import { apiClient, asList } from './client'
 import type {
   AvailabilityWindow,
   BuddyRequest,
@@ -30,7 +30,7 @@ export function useGroups() {
     setLoading(true)
     return apiClient
       .get<Paginated<Group>>('/api/groups/')
-      .then((res) => setGroups(res.data.results))
+      .then((res) => setGroups(asList(res.data)))
       .finally(() => setLoading(false))
   }, [])
 
@@ -64,7 +64,7 @@ export function useTasks(scope: TaskScope) {
     const params = scope === 'self' ? { scope: 'self' } : { group: scope }
     return apiClient
       .get<Paginated<Task>>('/api/tasks/', { params })
-      .then((res) => setTasks(res.data.results))
+      .then((res) => setTasks(asList(res.data)))
       .catch((err) => {
         if ([401, 403].includes(err?.response?.status)) {
           setError('not_authenticated')
@@ -141,9 +141,9 @@ export function useBuddies() {
           params: { status: 'pending', direction: 'sent' },
         }),
       ])
-      setBuddies(acceptedRes.data.results)
-      setIncoming(incomingRes.data.results)
-      setSent(sentRes.data.results)
+      setBuddies(asList(acceptedRes.data))
+      setIncoming(asList(incomingRes.data))
+      setSent(asList(sentRes.data))
     } finally {
       setLoading(false)
     }
@@ -189,7 +189,7 @@ export function useNotifications() {
     setLoading(true)
     return apiClient
       .get<Paginated<Notification>>('/api/notifications/')
-      .then((res) => setNotifications(res.data.results))
+      .then((res) => setNotifications(asList(res.data)))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
@@ -228,7 +228,7 @@ export function useAvailability() {
     setLoading(true)
     return apiClient
       .get<Paginated<AvailabilityWindow>>('/api/timeline/availability/')
-      .then((res) => setWindows(res.data.results))
+      .then((res) => setWindows(asList(res.data)))
       .finally(() => setLoading(false))
   }, [])
 
@@ -299,7 +299,7 @@ export function useTaskAttachments(taskId: number) {
     setLoading(true)
     return apiClient
       .get<Paginated<TaskAttachment>>('/api/attachments/', { params: { task: taskId } })
-      .then((res) => setAttachments(res.data.results))
+      .then((res) => setAttachments(asList(res.data)))
       .finally(() => setLoading(false))
   }, [taskId])
 

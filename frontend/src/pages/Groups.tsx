@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { apiClient } from '../api/client'
+import { apiClient, asList } from '../api/client'
 import { useGroups } from '../api/hooks'
 import type { Paginated } from '../api/types'
 import type { Group } from '../api/types'
@@ -104,7 +104,7 @@ function GroupDetail({ group, onChanged }: { group: Group; onChanged: () => Prom
   const loadNotes = useCallback(() => {
     apiClient
       .get<Paginated<NoteRow>>('/api/notes/')
-      .then((res) => setNotes(res.data.results.filter((n) => n.group === group.id)))
+      .then((res) => setNotes(asList<NoteRow>(res.data).filter((n) => n.group === group.id)))
       .catch(() => {})
   }, [group.id])
 

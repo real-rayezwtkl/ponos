@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { apiClient } from '../api/client'
+import { apiClient, asList } from '../api/client'
 import type { Paginated, Task } from '../api/types'
 
 type Mode = 'focus' | 'short_break' | 'long_break'
@@ -50,7 +50,7 @@ export default function Pomodoro() {
       .then((res) => {
         const today = new Date().toDateString()
         setTodayCount(
-          res.data.results.filter(
+          asList<SessionRow>(res.data).filter(
             (s) => s.session_type === 'focus' && s.status === 'completed' && new Date(s.started_at).toDateString() === today,
           ).length,
         )
@@ -62,7 +62,7 @@ export default function Pomodoro() {
     loadToday()
     apiClient
       .get<Paginated<Task>>('/api/tasks/', { params: { scope: 'self' } })
-      .then((res) => setTasks(res.data.results.filter((t) => t.status !== 'done' && t.assignment_status !== 'pending')))
+      .then((res) => setTasks(asList<Task>(res.data).filter((t) => t.status !== 'done' && t.assignment_status !== 'pending')))
       .catch(() => {})
   }, [loadToday])
 
