@@ -1,9 +1,9 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://ponos-api-cyd9.onrender.com/api/:path*" },
-    { "source": "/accounts/:path*", "destination": "https://ponos-api-cyd9.onrender.com/accounts/:path*" },
-    { "source": "/admin/:path*", "destination": "https://ponos-api-cyd9.onrender.com/admin/:path*" },
-    { "source": "/static/:path*", "destination": "https://ponos-api-cyd9.onrender.com/static/:path*" },
+    { "source": "/api/(.*)", "destination": "https://ponos-api-cyd9.onrender.com/api/$1" },
+    { "source": "/accounts/(.*)", "destination": "https://ponos-api-cyd9.onrender.com/accounts/$1" },
+    { "source": "/admin/(.*)", "destination": "https://ponos-api-cyd9.onrender.com/admin/$1" },
+    { "source": "/static/(.*)", "destination": "https://ponos-api-cyd9.onrender.com/static/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

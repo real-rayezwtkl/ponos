@@ -135,3 +135,15 @@ class EmailPasswordAuthTests(APITestCase):
         no_user = self.client.post("/api/accounts/login/", {"identifier": "ghost", "password": "nope"})
         self.assertEqual(wrong_pw.status_code, 400)
         self.assertEqual(wrong_pw.data, no_user.data)
+
+
+class TrailingSlashTests(APITestCase):
+    def test_urls_work_with_and_without_trailing_slash(self):
+        for path in ("/api/accounts/csrf/", "/api/accounts/csrf"):
+            res = self.client.get(path)
+            self.assertEqual(res.status_code, 200, path)  # no 301 redirect
+        res = self.client.post(
+            "/api/accounts/register",  # no slash, as a slash-stripping proxy would send it
+            {"username": "slashy", "email": "slashy@example.com", "password": "Sturdy-pass-92"},
+        )
+        self.assertEqual(res.status_code, 201, res.content)

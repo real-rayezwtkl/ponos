@@ -68,6 +68,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.middleware.OptionalTrailingSlashMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -168,7 +169,7 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     # The platform's health check is plain HTTP on an internal port; redirecting it to
     # HTTPS would make the deploy look unhealthy. Everything else still redirects.
-    SECURE_REDIRECT_EXEMPT = [r"^api/accounts/csrf/$"]
+    SECURE_REDIRECT_EXEMPT = [r"^api/accounts/csrf/?$"]
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 7  # 1 week; raise once you're confident in HTTPS setup
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
