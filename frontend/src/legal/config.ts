@@ -6,7 +6,7 @@ export const LEGAL = {
   /** Shown as the operator of the service. */
   operator: 'the Ponos project maintainers',
   /** A real inbox is strongly recommended (Google asks for one). Leave '' to show only the issue tracker. */
-  contactEmail: '',
+  contactEmail: 'mohammedrayyaan27@gmail.com',
   /** Always shown. */
   contactUrl: 'https://github.com/real-rayezwtkl/ponos/issues',
   sourceUrl: 'https://github.com/real-rayezwtkl/ponos',
