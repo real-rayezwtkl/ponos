@@ -1,21 +1,26 @@
-import { useMemo, useState } from 'react'
-import { useBuddies, useCurrentUser, useGroups, useTasks } from '../api/hooks'
+import { useEffect, useMemo, useState } from 'react'
+import { useBuddies, useCurrentUser, useGroups, useTags, useTasks } from '../api/hooks'
 import type { TaskScope } from '../api/hooks'
+import type { Task } from '../api/types'
 import { NewTaskForm } from '../components/NewTaskForm'
 import { TaskItem } from '../components/TaskItem'
+import { canDeleteTask } from '../utils/permissions'
 
 export default function Todos() {
   const { user, loading: userLoading } = useCurrentUser()
-  const { groups } = useGroups()
+  const { groups, loading: groupsLoading } = useGroups()
   const { buddies } = useBuddies()
+  const { tags, refetch: refetchTags } = useTags()
   const [scope, setScope] = useState<TaskScope>('self')
-  const { tasks, loading, error, createTask, updateTask, setHidden, toggleDone, respondToAssignment } =
-    useTasks(scope)
+  const [showHidden, setShowHidden] = useState(false)
+  const { tasks, loading, error, createTask, updateTask, deleteTask, setHidden, toggleDone, respondToAssignment } = useTasks(scope, showHidden)
 
-  const activeGroup = useMemo(
-    () => (scope === 'self' ? null : groups.find((g) => g.id === scope) ?? null),
-    [scope, groups],
-  )
+  // If the group you were viewing was deleted (or you left it), fall back to your own tasks.
+  useEffect(() => {
+    if (!groupsLoading && scope !== 'self' && !groups.some((g) => g.id === scope)) setScope('self')
+  }, [groups, groupsLoading, scope])
+
+  const activeGroup = useMemo(() => (scope === 'self' ? null : groups.find((g) => g.id === scope) ?? null), [scope, groups])
 
   const buddyOptions = useMemo(
     () =>
@@ -35,16 +40,31 @@ export default function Todos() {
   const active = tasks.filter((t) => t.status !== 'done' && !awaitingResponse.includes(t))
   const completed = tasks.filter((t) => t.status === 'done')
 
+  const renderTask = (task: Task) => (
+    <TaskItem
+      key={task.id}
+      task={task}
+      currentUserId={user?.id}
+      tagSuggestions={tags}
+      canDelete={canDeleteTask(task, user?.id, groups)}
+      onToggleDone={toggleDone}
+      onSetHidden={setHidden}
+      onPriorityChange={(id, priority) => updateTask(id, { priority })}
+      onRespond={respondToAssignment}
+      onDelete={(t) => deleteTask(t.id)}
+      onTagsChange={async (id, names) => {
+        await updateTask(id, { tag_names: names })
+        refetchTags()
+      }}
+    />
+  )
+
   if (!userLoading && error === 'not_authenticated') {
     return (
       <div>
         <h2 className="text-3xl font-semibold">To-do</h2>
         <div className="mt-6 rounded-[var(--radius-ponos)] border border-dashed border-border p-8 text-center text-sm text-muted">
-          You're not signed in yet.{' '}
-          <a href="/accounts/login/" className="text-accent-ink underline">
-            Sign in
-          </a>{' '}
-          to see your tasks.
+          You're not signed in. Reload the page to sign in again.
         </div>
       </div>
     )
@@ -53,22 +73,32 @@ export default function Todos() {
   return (
     <div>
       <h2 className="text-3xl font-semibold">To-do</h2>
-      <p className="mt-1 text-sm text-muted">
-        Personal tasks, plus anything assigned or suggested to you from your groups or buddies.
-      </p>
+      <p className="mt-1 text-sm text-muted">Personal tasks, plus anything assigned or suggested to you from your groups or buddies.</p>
 
-      <div className="mt-5 flex flex-wrap gap-1 border-b border-border pb-3">
-        <ScopeTab label="My Tasks" active={scope === 'self'} onClick={() => setScope('self')} />
+      <div className="mt-5 flex flex-wrap items-center gap-1 border-b border-border pb-3">
+        <button data-active={scope === 'self'} className="tab" onClick={() => setScope('self')}>
+          My Tasks
+        </button>
         {groups.map((g) => (
-          <ScopeTab key={g.id} label={g.name} active={scope === g.id} onClick={() => setScope(g.id)} />
+          <button key={g.id} data-active={scope === g.id} className="tab" onClick={() => setScope(g.id)}>
+            {g.name}
+          </button>
         ))}
+        <label className="ml-auto flex items-center gap-2 text-xs text-muted">
+          <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
+          Show hidden
+        </label>
       </div>
 
       <div className="mt-4">
         <NewTaskForm
           assignees={scope === 'self' ? buddyOptions : groupOptions}
           assigneePlaceholder={scope === 'self' ? 'Assign to buddy…' : 'Assign to…'}
-          onSubmit={(input) => createTask(input)}
+          tagSuggestions={tags}
+          onSubmit={async (input) => {
+            await createTask(input)
+            refetchTags()
+          }}
         />
       </div>
 
@@ -83,68 +113,20 @@ export default function Todos() {
           {awaitingResponse.length > 0 && (
             <div className="mb-4">
               <h3 className="mb-1 text-xs font-medium text-muted">Awaiting your response</h3>
-              <ul className="rounded-[var(--radius-ponos)] border border-accent/40 bg-surface px-2">
-                {awaitingResponse.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    currentUserId={user?.id}
-                    onToggleDone={toggleDone}
-                    onSetHidden={setHidden}
-                    onPriorityChange={(id, priority) => updateTask(id, { priority })}
-                    onRespond={respondToAssignment}
-                  />
-                ))}
-              </ul>
+              <ul className="rounded-[var(--radius-ponos)] border border-accent/40 bg-surface px-2">{awaitingResponse.map(renderTask)}</ul>
             </div>
           )}
 
-          <ul className="card px-4 empty:hidden">
-            {active.map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                currentUserId={user?.id}
-                onToggleDone={toggleDone}
-                onSetHidden={setHidden}
-                onPriorityChange={(id, priority) => updateTask(id, { priority })}
-                onRespond={respondToAssignment}
-              />
-            ))}
-          </ul>
+          <ul className="card px-4 empty:hidden">{active.map(renderTask)}</ul>
 
           {completed.length > 0 && (
             <details className="mt-4">
-              <summary className="cursor-pointer text-xs text-muted">
-                {completed.length} completed
-              </summary>
-              <ul className="card mt-2 px-4">
-                {completed.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    currentUserId={user?.id}
-                    onToggleDone={toggleDone}
-                    onSetHidden={setHidden}
-                    onPriorityChange={(id, priority) => updateTask(id, { priority })}
-                  />
-                ))}
-              </ul>
+              <summary className="cursor-pointer text-xs text-muted">{completed.length} completed</summary>
+              <ul className="card mt-2 px-4">{completed.map(renderTask)}</ul>
             </details>
           )}
         </div>
       )}
     </div>
-  )
-}
-
-function ScopeTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      data-active={active} className="tab"
-    >
-      {label}
-    </button>
   )
 }

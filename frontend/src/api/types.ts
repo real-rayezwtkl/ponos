@@ -26,11 +26,19 @@ export interface Group {
   created_at: string
   members: Membership[]
   member_count: number
+  task_count: number
 }
 
 export type TaskStatus = 'todo' | 'in_progress' | 'done'
 export type TaskPriority = 'low' | 'medium' | 'high'
 export type AssignmentStatus = 'none' | 'pending' | 'accepted' | 'declined'
+
+export interface Tag {
+  id: number
+  name: string
+  color: string
+  task_count?: number
+}
 
 export interface Task {
   id: number
@@ -45,6 +53,7 @@ export interface Task {
   assignment_status: AssignmentStatus
   due_date: string | null
   estimated_minutes: number
+  tags: Tag[]
   is_hidden: boolean
   created_at: string
   updated_at: string

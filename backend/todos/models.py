@@ -1,7 +1,29 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Lower
 
 User = settings.AUTH_USER_MODEL
+
+
+TAG_PALETTE = ["#7A66C9", "#5B6CE0", "#A25BC4", "#3E8E94", "#C46A3E", "#8A8FA3", "#4C9A6A", "#C2557A"]
+
+
+class Tag(models.Model):
+    """A personal label/category. Tags belong to one user; each user categorises tasks their own way."""
+
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="tags")
+    name = models.CharField(max_length=30)
+    color = models.CharField(max_length=7, default="#7A66C9")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(Lower("name"), "owner", name="unique_tag_name_per_owner"),
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class Task(models.Model):
@@ -51,6 +73,7 @@ class Task(models.Model):
     estimated_minutes = models.PositiveSmallIntegerField(
         default=30, help_text="Rough time estimate, used by the Timeline planner to find a slot."
     )
+    tags = models.ManyToManyField(Tag, blank=True, related_name="tasks")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -61,6 +61,7 @@
   --color-success: #1f9d79; /* mint */
   --color-success-fg: #ffffff;
   --color-danger: #c2412d; /* coral */
+  --color-danger-fg: #ffffff;
 
   --shadow-card: 0 1px 2px rgb(28 27 39 / 0.05), 0 8px 24px -12px rgb(28 27 39 / 0.12);
 }
@@ -84,6 +85,7 @@
   --color-success: #4fe0b6;
   --color-success-fg: #08241b;
   --color-danger: #ff8a75;
+  --color-danger-fg: #2a0d07;
 
   --silver: linear-gradient(135deg, #e4e5ef 0%, #a9aabd 40%, #f1f1f8 62%, #8e8fa5 100%);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
@@ -194,6 +196,21 @@ h1, h2, h3, h4 {
   }
   .btn-quiet {
     @apply text-muted hover:bg-raised hover:text-fg;
+  }
+  .btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-danger-fg);
+  }
+  .btn-danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-fg;
+  }
+  .chip[data-active="true"] {
+    border-color: var(--color-accent);
+    background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface));
+    color: var(--color-fg);
   }
   .field {
     @apply w-full rounded-[var(--radius-ponos)] border border-border bg-surface px-3 py-2 text-sm text-fg outline-none transition placeholder:text-muted;

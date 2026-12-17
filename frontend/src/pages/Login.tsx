@@ -277,6 +277,9 @@ export default function Login() {
               {mode === 'signin' ? 'Create an account' : 'Sign in'}
             </button>
           </p>
+          <p className="mt-8 text-center text-xs text-muted">
+            <a href="/privacy" className="hover:text-fg hover:underline">Privacy Policy</a> · <a href="/terms" className="hover:text-fg hover:underline">Terms of Service</a>
+          </p>
         </div>
       </section>
     </div>

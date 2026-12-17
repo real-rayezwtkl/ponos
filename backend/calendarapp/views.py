@@ -1,5 +1,8 @@
 from django.db.models import Q
 from rest_framework import permissions, viewsets
+from rest_framework.exceptions import PermissionDenied
+
+from groups.models import Membership
 
 from .models import CalendarEvent
 from .serializers import CalendarEventSerializer
@@ -25,3 +28,19 @@ class CalendarEventViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def _check_can_change(self, event):
+        user = self.request.user
+        is_admin = bool(event.group_id) and Membership.objects.filter(
+            group_id=event.group_id, user=user, role__in=["owner", "admin"]
+        ).exists()
+        if event.owner_id != user.id and not is_admin:
+            raise PermissionDenied("Only the person who created this event (or a group admin) can change it.")
+
+    def perform_update(self, serializer):
+        self._check_can_change(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._check_can_change(instance)
+        instance.delete()

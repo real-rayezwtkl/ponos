@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarDays, HeartHandshake, ListTodo, Route, Settings, Timer, UsersRound } from 'lucide-react'
+import { CalendarDays, HeartHandshake, ListFilter, ListTodo, Route, Settings, Timer, UsersRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Wordmark } from './Logo'
@@ -7,6 +7,7 @@ import { NotificationBell } from './NotificationBell'
 
 const NAV_ITEMS = [
   { to: '/', label: 'To-do', icon: ListTodo },
+  { to: '/filter', label: 'Filter', icon: ListFilter },
   { to: '/buddies', label: 'Buddies', icon: HeartHandshake },
   { to: '/groups', label: 'Groups', icon: UsersRound },
   { to: '/pomodoro', label: 'Pomodoro', icon: Timer },

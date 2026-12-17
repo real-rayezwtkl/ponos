@@ -1,9 +1,14 @@
 import { useState } from 'react'
+import { UserMinus } from 'lucide-react'
 import { useBuddies, useCurrentUser } from '../api/hooks'
+import type { BuddyRequest } from '../api/types'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 
 export default function Buddies() {
   const { user } = useCurrentUser()
-  const { buddies, incoming, sent, loading, sendRequest, respond, cancelRequest } = useBuddies()
+  const { buddies, incoming, sent, loading, sendRequest, respond, cancelRequest, removeBuddy } = useBuddies()
+  const [removing, setRemoving] = useState<BuddyRequest | null>(null)
+  const [removeBusy, setRemoveBusy] = useState(false)
   const [username, setUsername] = useState('')
   const [sendError, setSendError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -106,14 +111,45 @@ export default function Buddies() {
             {buddies.map((b) => {
               const other = b.from_user.id === user?.id ? b.to_user : b.from_user
               return (
-                <li key={b.id} className="px-4 py-3 text-sm">
-                  {other.first_name || other.username}
+                <li key={b.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                  <span>{other.first_name || other.username}</span>
+                  <button onClick={() => setRemoving(b)} className="btn btn-quiet btn-sm" aria-label={`Remove ${other.first_name || other.username} as a buddy`}>
+                    <UserMinus size={14} /> Remove
+                  </button>
                 </li>
               )
             })}
           </ul>
         )}
       </section>
+
+      <ConfirmDialog
+        open={!!removing}
+        title="Remove this buddy?"
+        confirmLabel="Remove"
+        busy={removeBusy}
+        onCancel={() => setRemoving(null)}
+        onConfirm={async () => {
+          if (!removing) return
+          setRemoveBusy(true)
+          try {
+            await removeBuddy(removing.id)
+          } finally {
+            setRemoveBusy(false)
+            setRemoving(null)
+          }
+        }}
+      >
+        {(() => {
+          const other = removing && (removing.from_user.id === user?.id ? removing.to_user : removing.from_user)
+          return (
+            <p>
+              {other ? other.first_name || other.username : 'They'} will no longer be your buddy, so you can't assign each other tasks. Tasks
+              already assigned stay where they are. You can send a new request later.
+            </p>
+          )
+        })()}
+      </ConfirmDialog>
     </div>
   )
 }

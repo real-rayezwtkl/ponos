@@ -39,6 +39,7 @@ class MembershipSerializer(serializers.ModelSerializer):
 class GroupSerializer(serializers.ModelSerializer):
     members = MembershipSerializer(source="memberships", many=True, read_only=True)
     member_count = serializers.SerializerMethodField()
+    task_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Group
@@ -51,11 +52,15 @@ class GroupSerializer(serializers.ModelSerializer):
             "created_at",
             "members",
             "member_count",
+            "task_count",
         ]
-        read_only_fields = ["id", "created_by", "created_at", "members", "member_count"]
+        read_only_fields = ["id", "created_by", "created_at", "members", "member_count", "task_count"]
 
     def get_member_count(self, obj):
         return obj.memberships.count()
+
+    def get_task_count(self, obj):
+        return obj.tasks.count()
 
 
 class NoteSerializer(serializers.ModelSerializer):
@@ -77,6 +82,9 @@ class NoteSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "author", "created_at", "updated_at"]
 
     def validate(self, data):
+        request = self.context["request"]
+        if data.get("group") and not Membership.objects.filter(group=data["group"], user=request.user).exists():
+            raise serializers.ValidationError("You're not a member of that group.")
         group = data.get("group") or getattr(self.instance, "group", None)
         about_user = data.get("about_user") or getattr(self.instance, "about_user", None)
         if not group and not about_user:

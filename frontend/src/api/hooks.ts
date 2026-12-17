@@ -8,10 +8,10 @@ import type {
   Notification,
   Paginated,
   ScheduleSuggestion,
+  Tag,
   Task,
   TaskAttachment,
   TaskPriority,
-  TaskStatus,
   UnscheduledTask,
 } from './types'
 
@@ -43,56 +43,65 @@ export function useGroups() {
 
 export type TaskScope = 'self' | number // 'self' or a group id
 
-interface NewTaskInput {
+export interface NewTaskInput {
   title: string
   description?: string
   group?: number | null
   assignee_id?: number | null
   priority?: TaskPriority
   due_date?: string | null
+  tag_names?: string[]
 }
 
-/** Tasks for a given scope ("self" or a specific group id), with mutation helpers. */
-export function useTasks(scope: TaskScope) {
+export type TaskPatch = Partial<Pick<Task, 'status' | 'priority' | 'due_date' | 'title'>> & { tag_names?: string[] }
+
+type TaskParams = Record<string, string | number | boolean | undefined>
+
+/**
+ * Tasks for any query (scope, filters, ordering…) plus mutation helpers.
+ * Mutations refetch silently, so the list doesn't flash.
+ */
+export function useTaskList(params: TaskParams) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const key = JSON.stringify(params)
 
-  const refetch = useCallback(() => {
-    setLoading(true)
-    setError(null)
-    const params = scope === 'self' ? { scope: 'self' } : { group: scope }
-    return apiClient
-      .get<Paginated<Task>>('/api/tasks/', { params })
-      .then((res) => setTasks(asList(res.data)))
-      .catch((err) => {
-        if ([401, 403].includes(err?.response?.status)) {
-          setError('not_authenticated')
-        } else {
-          setError('unknown')
-        }
-      })
-      .finally(() => setLoading(false))
-  }, [scope])
-
-  useEffect(() => {
-    refetch().catch(() => {})
-  }, [refetch])
-
-  const createTask = useCallback(
-    async (input: NewTaskInput) => {
-      await apiClient.post('/api/tasks/', {
-        group: scope === 'self' ? null : scope,
-        ...input,
-      })
-      await refetch()
+  const load = useCallback(
+    (silent: boolean) => {
+      if (!silent) {
+        setLoading(true)
+        setError(null)
+      }
+      return apiClient
+        .get<Paginated<Task>>('/api/tasks/', { params: { page_size: 200, ...JSON.parse(key) } })
+        .then((res) => {
+          setTasks(asList(res.data))
+          setError(null)
+        })
+        .catch((err) => setError([401, 403].includes(err?.response?.status) ? 'not_authenticated' : 'unknown'))
+        .finally(() => setLoading(false))
     },
-    [scope, refetch],
+    [key],
   )
 
+  useEffect(() => {
+    load(false)
+  }, [load])
+
+  const refetch = useCallback(() => load(true), [load])
+
   const updateTask = useCallback(
-    async (id: number, patch: Partial<Pick<Task, 'status' | 'priority' | 'due_date' | 'title'>>) => {
+    async (id: number, patch: TaskPatch) => {
       await apiClient.patch(`/api/tasks/${id}/`, patch)
+      await refetch()
+    },
+    [refetch],
+  )
+
+  const deleteTask = useCallback(
+    async (id: number) => {
+      await apiClient.delete(`/api/tasks/${id}/`)
       await refetch()
     },
     [refetch],
@@ -115,11 +124,66 @@ export function useTasks(scope: TaskScope) {
   )
 
   const toggleDone = useCallback(
-    (task: Task) => updateTask(task.id, { status: task.status === 'done' ? 'todo' : 'done' } as { status: TaskStatus }),
+    (task: Task) => updateTask(task.id, { status: task.status === 'done' ? 'todo' : 'done' }),
     [updateTask],
   )
 
-  return { tasks, loading, error, refetch, createTask, updateTask, setHidden, toggleDone, respondToAssignment }
+  return { tasks, loading, error, refetch, updateTask, deleteTask, setHidden, respondToAssignment, toggleDone }
+}
+
+/** Tasks for one scope ("self" or a group id), plus creation. */
+export function useTasks(scope: TaskScope, includeHidden = false) {
+  const list = useTaskList({
+    ...(scope === 'self' ? { scope: 'self' } : { group: scope }),
+    include_hidden: includeHidden ? 'true' : undefined,
+  })
+  const { refetch } = list
+
+  const createTask = useCallback(
+    async (input: NewTaskInput) => {
+      await apiClient.post('/api/tasks/', { group: scope === 'self' ? null : scope, ...input })
+      await refetch()
+    },
+    [scope, refetch],
+  )
+
+  return { ...list, createTask }
+}
+
+/** Your personal tags (with how many tasks use each). */
+export function useTags() {
+  const [tags, setTags] = useState<Tag[]>([])
+
+  const refetch = useCallback(
+    () =>
+      apiClient
+        .get('/api/tags/')
+        .then((res) => setTags(asList(res.data)))
+        .catch(() => {}),
+    [],
+  )
+
+  useEffect(() => {
+    refetch()
+  }, [refetch])
+
+  const updateTag = useCallback(
+    async (id: number, patch: Partial<Pick<Tag, 'name' | 'color'>>) => {
+      await apiClient.patch(`/api/tags/${id}/`, patch)
+      await refetch()
+    },
+    [refetch],
+  )
+
+  const deleteTag = useCallback(
+    async (id: number) => {
+      await apiClient.delete(`/api/tags/${id}/`)
+      await refetch()
+    },
+    [refetch],
+  )
+
+  return { tags, refetch, updateTag, deleteTag }
 }
 
 /** Buddy connections: accepted buddies, incoming requests, and requests you've sent. */
@@ -177,7 +241,7 @@ export function useBuddies() {
     [refetch],
   )
 
-  return { buddies, incoming, sent, loading, sendRequest, respond, cancelRequest }
+  return { buddies, incoming, sent, loading, sendRequest, respond, cancelRequest, removeBuddy: cancelRequest }
 }
 
 /** Unread-aware notification feed with mark-read helpers. */

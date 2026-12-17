@@ -30,9 +30,11 @@ class BuddyRequestViewSet(viewsets.ModelViewSet):
         return qs.order_by("-created_at")
 
     def perform_destroy(self, instance):
-        # Only the sender can cancel their own still-pending request.
-        if instance.from_user_id != self.request.user.id or instance.status != BuddyRequest.Status.PENDING:
-            raise PermissionDenied("You can only cancel your own pending requests.")
+        # Pending: only the sender can cancel (the recipient should decline instead).
+        # Accepted/declined: either person can remove the connection (the queryset already
+        # limits this to the two people involved).
+        if instance.status == BuddyRequest.Status.PENDING and instance.from_user_id != self.request.user.id:
+            raise PermissionDenied("Only the sender can cancel a pending request — decline it instead.")
         instance.delete()
 
     @action(detail=True, methods=["post"])

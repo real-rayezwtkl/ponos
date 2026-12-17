@@ -12,6 +12,8 @@ calendar — split cleanly between "just me" and each group you're part of.
 - **To-do list** — personal tasks, plus tasks assigned or suggested to you
   by others, with a per-task option to hide anything you don't want cluttering
   your list (without deleting it for whoever assigned it).
+- **Tags & filtering** — categorise tasks with your own personal tags (several per task) and filter every task by deadline (overdue / today / next 7 days / later / none), priority, tags, status and search.
+- **Deleting things** — delete tasks, groups (owner), leave groups or remove members, and remove buddies, each with a confirmation.
 - **Buddy Accountability** — connect one-to-one with another user and assign
   each other tasks; the recipient accepts or declines before it lands on
   their list.

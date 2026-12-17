@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TagManager } from '../components/TagManager'
 import { DEFAULT_ACCENT_COLOR, useTheme } from '../theme/ThemeContext'
 import type { ThemeMode } from '../theme/ThemeContext'
 
@@ -111,6 +112,12 @@ export default function Settings() {
           />
           <span className="text-xs text-muted">Custom hex</span>
         </div>
+      </section>
+
+      <section className="mt-10">
+        <h3 className="text-sm font-medium text-muted">Tags</h3>
+        <p className="mt-1 text-xs text-muted">Rename, recolour or delete the labels you use to categorise tasks.</p>
+        <TagManager />
       </section>
     </div>
   )
